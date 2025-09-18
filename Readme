@@ -1,0 +1,269 @@
+openapi: 3.0.4
+info:
+  title: Vendor & Product Service API
+  description: API documentation for Vendor and Product Management.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local Development Server
+tags:
+  - name: vendor
+    description: Operations about Vendor
+  - name: product
+    description: Operations about Product
+
+paths:
+  /vendors/register:
+    post:
+      tags:
+        - vendor
+      summary: Register a new vendor
+      operationId: registerVendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+      responses:
+        '201':
+          description: Vendor successfully registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+        '400':
+          description: Invalid input
+        '422':
+          description: Validation exception
+
+  /vendors/login:
+    post:
+      tags:
+        - vendor
+      summary: Login vendor
+      operationId: loginVendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - email
+                - password
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        '400':
+          description: Invalid email/password
+
+  /vendors/{vendorId}:
+    get:
+      tags:
+        - vendor
+      summary: Get vendor by ID
+      parameters:
+        - name: vendorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Vendor found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+        '404':
+          description: Vendor not found
+    put:
+      tags:
+        - vendor
+      summary: Update vendor details
+      parameters:
+        - name: vendorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vendor'
+      responses:
+        '200':
+          description: Vendor updated
+        '404':
+          description: Vendor not found
+    delete:
+      tags:
+        - vendor
+      summary: Delete vendor
+      parameters:
+        - name: vendorId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Vendor deleted
+        '404':
+          description: Vendor not found
+
+  /products:
+    post:
+      tags:
+        - product
+      summary: Add new product
+      operationId: addProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Invalid input
+    get:
+      tags:
+        - product
+      summary: Get all products
+      operationId: getAllProducts
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  /products/{productId}:
+    get:
+      tags:
+        - product
+      summary: Get product by ID
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+    put:
+      tags:
+        - product
+      summary: Update product
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: Product updated
+        '404':
+          description: Product not found
+    delete:
+      tags:
+        - product
+      summary: Delete product
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Product deleted
+        '404':
+          description: Product not found
+
+components:
+  schemas:
+    Vendor:
+      type: object
+      required:
+        - businessName
+        - email
+        - password
+      properties:
+        vendorId:
+          type: integer
+        businessName:
+          type: string
+        businessType:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        gstNumber:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Product:
+      type: object
+      required:
+        - name
+        - price
+        - vendorId
+      properties:
+        productId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+          format: float
+        stock:
+          type: integer
+        vendorId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
